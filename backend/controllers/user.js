@@ -1,6 +1,13 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
+
+function safeEqual(a, b) {
+    const hashA = crypto.createHash("sha256").update(String(a)).digest();
+    const hashB = crypto.createHash("sha256").update(String(b)).digest();
+    return crypto.timingSafeEqual(hashA, hashB);
+}
 
 exports.createUser = async (req, res) => {
     try {
@@ -16,25 +23,43 @@ exports.createUser = async (req, res) => {
 }
 
 exports.loginUser = async (req, res) => {
-
     try {
-        const { email, password } = req.body;
-        const user = await User.findOne({ email });
-        if (!user) {
-            return res.status(401).json({ error: 'Authentication failed' });
+        const { username, name, email, password } = req.body || {};
+        const submittedUsername = String(username || name || email || '').trim();
+        const submittedPassword = String(password || '');
+
+        const envUsername = String(process.env.LOGIN_USERNAME || '').trim();
+        const envPassword = String(process.env.LOGIN_PASSWORD || '').trim();
+
+        if (!envUsername || !envPassword) {
+            return res.status(500).json({ error: 'Login credentials are not configured on server.' });
         }
-        const passwordMatch = await bcrypt.compare(password, user.password);
-        if (!passwordMatch) {
-            return res.status(401).json({ error: 'Authentication failed' });
+
+        const isUsernameValid = safeEqual(submittedUsername, envUsername);
+        const isPasswordValid = safeEqual(submittedPassword, envPassword);
+
+        if (!isUsernameValid || !isPasswordValid) {
+            return res.status(401).json({ error: 'Invalid user name or password.' });
         }
-        // Include role in JWT
-        const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET);
+
+        const token = jwt.sign(
+            { id: 'env-admin', username: envUsername, role: 'Admin' },
+            process.env.JWT_SECRET,
+            { expiresIn: '1d' }
+        );
+
         return res
             .cookie("access_token", token, {
                 httpOnly: true,
+                sameSite: 'lax',
+                secure: process.env.NODE_ENV === 'production',
             })
             .status(200)
-            .json({ message: "Logged in successfully" });
+            .json({
+                message: "Logged in successfully",
+                token,
+                user: { username: envUsername, role: 'Admin' }
+            });
     } catch (error) {
         console.error('Login error:', error);
         res.status(500).json({ error: 'Login failed' });

@@ -39,6 +39,13 @@ const ShaniChandraDurgunkarak = require('./ShaniChandraDurgunkarak');
 const MangalJalrashiInPancham = require('./MangalJalrashiInPancham');
 const MangalJalrashiDoshFemale = require('./MangalJalrashiDoshFemale');
 const MangalRahuConjunction = require('./MangalRahuConjunction');
+const DashameshShashtheshInAshtam = require('./DashameshShashtheshInAshtam');
+const GuruInAshtamWithDashamesh = require('./GuruInAshtamWithDashamesh');
+const KetuNakshatraJanma = require('./KetuNakshatraJanma');
+const VakriGrahaYoga = require('./VakriGrahaYoga');
+const { createPageThreeYogas } = require('./pageThreeYogas');
+const { createPageFourYogas } = require('./pageFourYogas');
+const { createPageFiveYogas } = require('./pageFiveYogas');
 
 
 
@@ -82,6 +89,13 @@ function initializeYogaRegistry() {
     new MangalJalrashiInPancham(),
     new MangalJalrashiDoshFemale(),
     new MangalRahuConjunction(),
+    new DashameshShashtheshInAshtam(),
+    new GuruInAshtamWithDashamesh(),
+    new KetuNakshatraJanma(),
+    new VakriGrahaYoga(),
+    ...createPageThreeYogas(),
+    ...createPageFourYogas(),
+    ...createPageFiveYogas(),
 
     // Add more yogas here as they are created
   ];
