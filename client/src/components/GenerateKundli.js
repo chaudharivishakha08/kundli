@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { logoutUser } from '../utils/auth'
 import SignsAndPlanets from './SignsAndPlanets'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
@@ -6,6 +8,7 @@ import html2canvas from 'html2canvas'
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000'
 
 const GenerateKundli = () => {
+  const navigate = useNavigate()
   const [viewportWidth, setViewportWidth] = useState(() => (
     typeof window !== 'undefined' ? window.innerWidth : 1280
   ))
@@ -602,11 +605,70 @@ const GenerateKundli = () => {
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#f8f9ff',
-      padding: isMobile ? '20px 12px' : '40px 20px',
+      background: 'linear-gradient(135deg, #f5f7ff 0%, #ede9fe 100%)',
+      padding: isMobile ? '20px 12px' : '28px 24px',
       fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif"
     }}>
       <div style={{ maxWidth: '1600px', margin: '0 auto' }}>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '12px',
+          marginBottom: '24px',
+          padding: isMobile ? '12px 14px' : '14px 22px',
+          backgroundColor: 'rgba(255, 255, 255, 0.88)',
+          borderRadius: '16px',
+          border: '1px solid rgba(102, 126, 234, 0.14)',
+          boxShadow: '0 6px 20px rgba(102, 126, 234, 0.08)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '18px',
+              color: '#fff',
+              boxShadow: '0 4px 12px rgba(102, 126, 234, 0.3)'
+            }}>
+              ✨
+            </div>
+            <div style={{ textAlign: 'left' }}>
+              <div style={{ color: '#4c51bf', fontWeight: '700', fontSize: isMobile ? '17px' : '20px', lineHeight: 1.2 }}>
+                Kundli Generator
+              </div>
+              <div style={{ color: '#64748b', fontSize: '12px', marginTop: '2px' }}>
+                Vedic Birth Chart, Dasha &amp; Yogas
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              await logoutUser()
+              navigate('/', { replace: true })
+            }}
+            style={{
+              padding: '9px 18px',
+              backgroundColor: '#ffffff',
+              color: '#4c51bf',
+              border: '1px solid rgba(102, 126, 234, 0.35)',
+              borderRadius: '10px',
+              fontWeight: '600',
+              fontSize: '13px',
+              cursor: 'pointer',
+              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.1)',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            Logout
+          </button>
+        </div>
         {/* Header */}
         {/* <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <h1 style={{ 
@@ -638,20 +700,25 @@ const GenerateKundli = () => {
             backgroundColor: 'white',
             borderRadius: '20px',
             padding: isMobile ? '22px 16px' : '40px',
-            boxShadow: '0 5px 30px rgba(0,0,0,0.08)',
+            boxShadow: '0 12px 35px rgba(102, 126, 234, 0.12)',
+            border: '1px solid rgba(102, 126, 234, 0.14)',
             height: 'fit-content',
             position: isMobile ? 'static' : 'sticky',
-            top: isMobile ? 'auto' : '20px'
+            top: isMobile ? 'auto' : '20px',
+            textAlign: 'left'
           }}>
             <h2 style={{
-              color: '#667eea',
               fontSize: isMobile ? '22px' : '28px',
               marginTop: 0,
-              marginBottom: '30px',
-              fontWeight: '600'
+              marginBottom: '6px',
+              fontWeight: '700',
+              color: '#4c51bf'
             }}>
               Birth Information
             </h2>
+            <p style={{ color: '#64748b', fontSize: '13px', marginTop: 0, marginBottom: '26px' }}>
+              Enter exact birth details to generate your chart and yogas
+            </p>
 
             <form onSubmit={handleSubmit}>
               {/* Name Input */}
@@ -959,11 +1026,30 @@ const GenerateKundli = () => {
                 backgroundColor: 'white',
                 borderRadius: '20px',
                 padding: isMobile ? '36px 18px' : '60px 40px',
-                boxShadow: '0 5px 30px rgba(0,0,0,0.08)',
+                boxShadow: '0 12px 35px rgba(102, 126, 234, 0.12)',
+            border: '1px solid rgba(102, 126, 234, 0.14)',
                 textAlign: 'center'
               }}>
-                <p style={{ color: '#999', fontSize: '18px', margin: 0 }}>
-                  📊 Fill the form and generate your Kundli to see results here
+
+                <div style={{
+                  width: '56px',
+                  height: '56px',
+                  borderRadius: '16px',
+                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '26px',
+                  marginBottom: '16px',
+                  boxShadow: '0 8px 20px rgba(102, 126, 234, 0.28)'
+                }}>
+                  📊
+                </div>
+                <p style={{ color: '#4c51bf', fontSize: '18px', fontWeight: '600', margin: '0 0 8px 0' }}>
+                  Fill the form and generate your Kundli to see results here
+                </p>
+                <p style={{ color: '#64748b', fontSize: '13px', margin: 0 }}>
+                  View your Birth Chart, Planetary Conditions, Aspects, Dasha, Yogas, and Janmakshar Details.
                 </p>
               </div>
             ) : (
@@ -971,7 +1057,8 @@ const GenerateKundli = () => {
                 backgroundColor: 'white',
                 borderRadius: '20px',
                 padding: isMobile ? '22px 16px' : '40px',
-                boxShadow: '0 5px 30px rgba(0,0,0,0.08)',
+                boxShadow: '0 12px 35px rgba(102, 126, 234, 0.12)',
+            border: '1px solid rgba(102, 126, 234, 0.14)',
                 overflow: 'hidden'
               }}>
                 {/* Modern Tab Navigation */}
@@ -1008,7 +1095,8 @@ const GenerateKundli = () => {
                         style={{
                           padding: '12px 18px',
                           border: 'none',
-                          backgroundColor: 'transparent',
+                          backgroundColor: activeTab === tab.key ? `${tab.color}14` : 'transparent',
+                          borderRadius: '10px 10px 0 0',
                           cursor: tab.loading ? 'not-allowed' : 'pointer',
                           fontSize: '14px',
                           fontWeight: activeTab === tab.key ? '700' : '500',
@@ -1206,58 +1294,71 @@ const GenerateKundli = () => {
                     </div>
                   ) : activeTab === 'aspects' && kundliDataResult && kundliDataResult.data.aspects ? (
                     <div>
-                      <h3 style={{ color: '#333', marginBottom: '20px' }}>🔗 Planetary Aspects</h3>
+                      <h3 style={{ color: '#333', marginTop: 0, marginBottom: '12px', fontSize: '18px' }}>🔗 Planetary Aspects</h3>
 
                       {isMobile && (
-                        <div style={{ display: 'grid', gap: '14px', marginBottom: '8px' }}>
+                        <div style={{ display: 'grid', gap: '8px', marginBottom: '6px' }}>
                           {kundliDataResult.data.aspects.map((aspect, idx) => (
                             <div
                               key={`mobile-aspect-${idx}`}
                               style={{
-                                border: '1px solid #e0e0e0',
-                                borderRadius: '16px',
-                                padding: '14px',
+                                border: '1px solid #c7d2fe',
+                                borderLeft: '4px solid #667eea',
+                                borderRadius: '12px',
+                                overflow: 'hidden',
                                 backgroundColor: '#fff',
-                                boxShadow: '0 2px 10px rgba(0,0,0,0.05)'
+                                boxShadow: '0 4px 12px rgba(102, 126, 234, 0.1)'
                               }}
                             >
                               <div style={{
                                 fontWeight: '700',
-                                color: '#333',
-                                fontSize: '16px',
-                                marginBottom: '12px',
-                                paddingBottom: '10px',
-                                borderBottom: '1px solid #eef1f7'
+                                color: '#3730a3',
+                                fontSize: '14px',
+                                padding: '8px 12px',
+                                backgroundColor: '#eef2ff',
+                                borderBottom: '1px solid #c7d2fe',
+                                textAlign: 'left',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px'
                               }}>
+                                <span style={{
+                                  width: '8px',
+                                  height: '8px',
+                                  borderRadius: '50%',
+                                  backgroundColor: '#667eea',
+                                  display: 'inline-block'
+                                }} />
                                 {aspect.planet_name}
                               </div>
 
-                              {aspectStrengthConfigs.map((strength) => (
-                                <div
-                                  key={strength.key}
-                                  style={{
-                                    border: '1px solid #edf0f7',
-                                    borderRadius: '12px',
-                                    padding: '10px',
-                                    backgroundColor: '#fafbff',
-                                    marginBottom: '10px'
-                                  }}
-                                >
-                                  <div style={{ marginBottom: '8px' }}>
-                                    <span style={{
-                                      backgroundColor: strength.badgeColor,
-                                      color: 'white',
-                                      padding: '4px 10px',
-                                      borderRadius: '12px',
-                                      fontSize: '11px',
-                                      fontWeight: '700'
-                                    }}>
-                                      {strength.label}
-                                    </span>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', padding: '8px 10px' }}>
+                                {aspectStrengthConfigs.map((strength) => (
+                                  <div
+                                    key={strength.key}
+                                    style={{
+                                      border: '1px solid #edf0f7',
+                                      borderRadius: '8px',
+                                      padding: '6px 8px',
+                                      backgroundColor: '#fafbff'
+                                    }}
+                                  >
+                                    <div style={{ marginBottom: '4px', textAlign: 'left' }}>
+                                      <span style={{
+                                        backgroundColor: strength.badgeColor,
+                                        color: 'white',
+                                        padding: '2px 7px',
+                                        borderRadius: '10px',
+                                        fontSize: '10px',
+                                        fontWeight: '700'
+                                      }}>
+                                        {strength.label}
+                                      </span>
+                                    </div>
+                                    {renderAspectContent(aspect[strength.planetKey], aspect[strength.houseKey])}
                                   </div>
-                                  {renderAspectContent(aspect[strength.planetKey], aspect[strength.houseKey])}
-                                </div>
-                              ))}
+                                ))}
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -1266,14 +1367,14 @@ const GenerateKundli = () => {
                       <div style={{
                         display: isMobile ? 'none' : 'block',
                         overflowX: 'auto',
-                        borderRadius: '12px',
-                        border: '1px solid #e0e0e0',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
+                        borderRadius: '10px',
+                        border: '1px solid #e2e8f0',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
                       }}>
                         <table style={{
                           width: '100%',
                           borderCollapse: 'collapse',
-                          fontSize: '13px'
+                          fontSize: '12px'
                         }}>
                           <thead>
                             <tr style={{
@@ -1281,53 +1382,48 @@ const GenerateKundli = () => {
                               color: 'white'
                             }}>
                               <th style={{
-                                padding: '14px 12px',
+                                padding: '9px 8px',
                                 textAlign: 'left',
                                 fontWeight: '600',
-                                borderBottom: '2px solid #5568d3',
-                                minWidth: '100px'
+                                borderBottom: '2px solid #5568d3'
                               }}>Planet</th>
                               <th style={{
-                                padding: '14px 12px',
+                                padding: '9px 6px',
                                 textAlign: 'center',
                                 fontWeight: '600',
-                                borderBottom: '2px solid #5568d3',
-                                minWidth: '130px'
+                                borderBottom: '2px solid #5568d3'
                               }}>
-                                <span style={{ backgroundColor: '#ff1744', padding: '4px 10px', borderRadius: '12px', fontSize: '11px' }}>
+                                <span style={{ backgroundColor: '#ff1744', padding: '2px 8px', borderRadius: '10px', fontSize: '10px' }}>
                                   100%
                                 </span>
                               </th>
                               <th style={{
-                                padding: '14px 12px',
+                                padding: '9px 6px',
                                 textAlign: 'center',
                                 fontWeight: '600',
-                                borderBottom: '2px solid #5568d3',
-                                minWidth: '130px'
+                                borderBottom: '2px solid #5568d3'
                               }}>
-                                <span style={{ backgroundColor: '#f50057', padding: '4px 10px', borderRadius: '12px', fontSize: '11px' }}>
+                                <span style={{ backgroundColor: '#f50057', padding: '2px 8px', borderRadius: '10px', fontSize: '10px' }}>
                                   75%
                                 </span>
                               </th>
                               <th style={{
-                                padding: '14px 12px',
+                                padding: '9px 6px',
                                 textAlign: 'center',
                                 fontWeight: '600',
-                                borderBottom: '2px solid #5568d3',
-                                minWidth: '130px'
+                                borderBottom: '2px solid #5568d3'
                               }}>
-                                <span style={{ backgroundColor: '#ff6090', padding: '4px 10px', borderRadius: '12px', fontSize: '11px' }}>
+                                <span style={{ backgroundColor: '#ff6090', padding: '2px 8px', borderRadius: '10px', fontSize: '10px' }}>
                                   50%
                                 </span>
                               </th>
                               <th style={{
-                                padding: '14px 12px',
+                                padding: '9px 6px',
                                 textAlign: 'center',
                                 fontWeight: '600',
-                                borderBottom: '2px solid #5568d3',
-                                minWidth: '130px'
+                                borderBottom: '2px solid #5568d3'
                               }}>
-                                <span style={{ backgroundColor: '#ff80ab', padding: '4px 10px', borderRadius: '12px', fontSize: '11px' }}>
+                                <span style={{ backgroundColor: '#ff80ab', padding: '2px 8px', borderRadius: '10px', fontSize: '10px' }}>
                                   25%
                                 </span>
                               </th>
@@ -1336,34 +1432,49 @@ const GenerateKundli = () => {
                           <tbody>
                             {kundliDataResult.data.aspects.map((aspect, idx) => (
                               <tr key={idx} style={{
-                                backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f9f9f9',
-                                borderBottom: '1px solid #e0e0e0'
+                                backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f8faff',
+                                borderBottom: '1px solid #cbd5e1'
                               }}>
                                 <td style={{
-                                  padding: '12px',
-                                  fontWeight: '600',
-                                  backgroundColor: '#f5f5f5',
-                                  borderRight: '2px solid #e0e0e0',
-                                  color: '#333'
+                                  padding: '8px 10px',
+                                  fontWeight: '700',
+                                  backgroundColor: idx % 2 === 0 ? '#eef2ff' : '#e0e7ff',
+                                  borderRight: '2px solid #c7d2fe',
+                                  color: '#3730a3',
+                                  textAlign: 'left',
+                                  whiteSpace: 'nowrap'
                                 }}>
-                                  {aspect.planet_name}
+                                  <span style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px'
+                                  }}>
+                                    <span style={{
+                                      width: '7px',
+                                      height: '7px',
+                                      borderRadius: '50%',
+                                      backgroundColor: '#667eea',
+                                      display: 'inline-block'
+                                    }} />
+                                    {aspect.planet_name}
+                                  </span>
                                 </td>
                                 {/* 100% Full Strength */}
                                 <td style={{
-                                  padding: '12px',
+                                  padding: '6px 5px',
                                   textAlign: 'center',
-                                  fontSize: '12px',
+                                  fontSize: '11px',
                                   color: '#555'
                                 }}>
                                   {aspect.complete_aspected_planets.length > 0 || aspect.complete_aspected_houses.length > 0 ? (
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'center' }}>
                                       {aspect.complete_aspected_planets.length > 0 && (
                                         <span style={{
                                           backgroundColor: '#e3f2fd',
                                           color: '#1565c0',
-                                          padding: '6px 8px',
-                                          borderRadius: '14px',
-                                          fontSize: '11px',
+                                          padding: '2px 6px',
+                                          borderRadius: '8px',
+                                          fontSize: '10px',
                                           fontWeight: '600',
                                           display: 'inline-block'
                                         }}>
@@ -1374,9 +1485,9 @@ const GenerateKundli = () => {
                                         <span style={{
                                           backgroundColor: '#ffebee',
                                           color: '#c62828',
-                                          padding: '6px 8px',
-                                          borderRadius: '14px',
-                                          fontSize: '11px',
+                                          padding: '2px 6px',
+                                          borderRadius: '8px',
+                                          fontSize: '10px',
                                           fontWeight: '600',
                                           display: 'inline-block'
                                         }}>
@@ -1390,20 +1501,20 @@ const GenerateKundli = () => {
                                 </td>
                                 {/* 75% Third Strength */}
                                 <td style={{
-                                  padding: '12px',
+                                  padding: '6px 5px',
                                   textAlign: 'center',
-                                  fontSize: '12px',
+                                  fontSize: '11px',
                                   color: '#555'
                                 }}>
                                   {aspect.third_aspected_planets.length > 0 || aspect.third_aspected_houses.length > 0 ? (
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'center' }}>
                                       {aspect.third_aspected_planets.length > 0 && (
                                         <span style={{
                                           backgroundColor: '#e3f2fd',
                                           color: '#1565c0',
-                                          padding: '6px 8px',
-                                          borderRadius: '14px',
-                                          fontSize: '11px',
+                                          padding: '2px 6px',
+                                          borderRadius: '8px',
+                                          fontSize: '10px',
                                           fontWeight: '600',
                                           display: 'inline-block'
                                         }}>
@@ -1414,9 +1525,9 @@ const GenerateKundli = () => {
                                         <span style={{
                                           backgroundColor: '#ffebee',
                                           color: '#c62828',
-                                          padding: '6px 8px',
-                                          borderRadius: '14px',
-                                          fontSize: '11px',
+                                          padding: '2px 6px',
+                                          borderRadius: '8px',
+                                          fontSize: '10px',
                                           fontWeight: '600',
                                           display: 'inline-block'
                                         }}>
@@ -1430,20 +1541,20 @@ const GenerateKundli = () => {
                                 </td>
                                 {/* 50% Second Strength */}
                                 <td style={{
-                                  padding: '12px',
+                                  padding: '6px 5px',
                                   textAlign: 'center',
-                                  fontSize: '12px',
+                                  fontSize: '11px',
                                   color: '#555'
                                 }}>
                                   {aspect.second_aspected_planets.length > 0 || aspect.second_aspected_houses.length > 0 ? (
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'center' }}>
                                       {aspect.second_aspected_planets.length > 0 && (
                                         <span style={{
                                           backgroundColor: '#e3f2fd',
                                           color: '#1565c0',
-                                          padding: '6px 8px',
-                                          borderRadius: '14px',
-                                          fontSize: '11px',
+                                          padding: '2px 6px',
+                                          borderRadius: '8px',
+                                          fontSize: '10px',
                                           fontWeight: '600',
                                           display: 'inline-block'
                                         }}>
@@ -1454,9 +1565,9 @@ const GenerateKundli = () => {
                                         <span style={{
                                           backgroundColor: '#ffebee',
                                           color: '#c62828',
-                                          padding: '6px 8px',
-                                          borderRadius: '14px',
-                                          fontSize: '11px',
+                                          padding: '2px 6px',
+                                          borderRadius: '8px',
+                                          fontSize: '10px',
                                           fontWeight: '600',
                                           display: 'inline-block'
                                         }}>
@@ -1470,20 +1581,20 @@ const GenerateKundli = () => {
                                 </td>
                                 {/* 25% First Strength */}
                                 <td style={{
-                                  padding: '12px',
+                                  padding: '6px 5px',
                                   textAlign: 'center',
-                                  fontSize: '12px',
+                                  fontSize: '11px',
                                   color: '#555'
                                 }}>
                                   {aspect.first_aspected_planets.length > 0 || aspect.first_aspected_houses.length > 0 ? (
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'center' }}>
                                       {aspect.first_aspected_planets.length > 0 && (
                                         <span style={{
                                           backgroundColor: '#e3f2fd',
                                           color: '#1565c0',
-                                          padding: '6px 8px',
-                                          borderRadius: '14px',
-                                          fontSize: '11px',
+                                          padding: '2px 6px',
+                                          borderRadius: '8px',
+                                          fontSize: '10px',
                                           fontWeight: '600',
                                           display: 'inline-block'
                                         }}>
@@ -1494,9 +1605,9 @@ const GenerateKundli = () => {
                                         <span style={{
                                           backgroundColor: '#ffebee',
                                           color: '#c62828',
-                                          padding: '6px 8px',
-                                          borderRadius: '14px',
-                                          fontSize: '11px',
+                                          padding: '2px 6px',
+                                          borderRadius: '8px',
+                                          fontSize: '10px',
                                           fontWeight: '600',
                                           display: 'inline-block'
                                         }}>
@@ -1720,36 +1831,56 @@ const GenerateKundli = () => {
                     </div>
                   ) : activeTab === 'yogas' && yogasData && yogasData.data && yogasData.data.yogas ? (
                     <div>
-                      <h3 style={{ color: '#333', marginBottom: '20px' }}>✨ Astrological Yogas</h3>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+                        <h3 style={{ color: '#333', margin: 0, fontSize: '18px' }}>✨ Astrological Yogas</h3>
+                        <span style={{
+                          backgroundColor: '#ede9fe',
+                          color: '#5b21b6',
+                          padding: '4px 10px',
+                          borderRadius: '999px',
+                          fontSize: '12px',
+                          fontWeight: '700'
+                        }}>
+                          {yogasData.data.yogas.length} Found
+                        </span>
+                      </div>
 
                       {yogasData.data.yogas.length > 0 ? (
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '15px' }}>
+                        <div style={{
+                          display: 'grid',
+                          gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))',
+                          gap: '10px'
+                        }}>
                           {yogasData.data.yogas.map((yoga, idx) => (
                             <div key={idx} style={{
-                              border: '2px solid #673AB7',
-                              borderRadius: '12px',
-                              padding: '18px',
-                              backgroundColor: '#f3e5f5',
-                              boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                              border: '1px solid #d1c4e9',
+                              borderLeft: '3px solid #673AB7',
+                              borderRadius: '10px',
+                              padding: '10px 12px',
+                              backgroundColor: '#faf5ff',
+                              boxShadow: '0 2px 8px rgba(103, 58, 183, 0.06)',
+                              textAlign: 'left',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              justifyContent: 'space-between'
                             }}>
-
-
                               {yoga.description_mr && (
-                                <div style={{ marginBottom: '10px' }}>
-                                  <p style={{ color: '#7b1fa2', fontSize: '13px', margin: 0, lineHeight: '1.6' }}>
-                                    {yoga.description_mr}
+                                <p style={{ color: '#6b21a8', fontSize: '12px', fontWeight: '500', margin: 0, lineHeight: '1.45' }}>
+                                  {yoga.description_mr}
+                                </p>
+                              )}
+
+                              {yoga.description_en && (
+                                <div style={{
+                                  marginTop: yoga.description_mr ? '6px' : 0,
+                                  paddingTop: yoga.description_mr ? '6px' : 0,
+                                  borderTop: yoga.description_mr ? '1px solid #e9d5ff' : 'none'
+                                }}>
+                                  <p style={{ color: '#555', fontSize: '11px', margin: 0, lineHeight: '1.4' }}>
+                                    {yoga.description_en}
                                   </p>
                                 </div>
                               )}
-
-                              {yoga.description_en
-                                && (
-                                  <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #ce93d8' }}>
-                                    <p style={{ color: '#666', fontSize: '12px', margin: 0 }}>
-                                      {yoga.description_en}
-                                    </p>
-                                  </div>
-                                )}
                             </div>
                           ))}
                         </div>

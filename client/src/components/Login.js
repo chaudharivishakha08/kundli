@@ -1,100 +1,123 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { checkAuth, loginWithCredentials } from '../utils/auth';
 import './Login.css';
 
 const Login = () => {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
+
+  const requestedPath = location.state?.from?.pathname;
+  const redirectTarget =
+    requestedPath && requestedPath !== '/' && requestedPath !== '/login'
+      ? requestedPath
+      : '/kundli';
+
+  useEffect(() => {
+    let active = true;
+    checkAuth().then(({ authenticated }) => {
+      if (!active) return;
+      if (authenticated) {
+        navigate(redirectTarget, { replace: true });
+      } else {
+        setCheckingSession(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [navigate, redirectTarget]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    
-    if (!email || !password) {
-      setError('Please fill in all fields.');
+
+    if (!username.trim() || !password) {
+      setError('Please enter both user name and password.');
       return;
     }
 
     setLoading(true);
-    
     try {
-      const response = await fetch('/api/v1/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include', // Important for cookies
-        body: JSON.stringify({ email, password })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.error || 'Login failed. Please check your credentials.');
+      const result = await loginWithCredentials(username.trim(), password);
+      if (!result.ok) {
+        setError(result.error);
       } else {
-        // Login successful
-        // console.log('Login successful:', data.message);
-        // Redirect to the page they were trying to access, or home
-        const from = location.state?.from?.pathname || '/';
-        navigate(from, { replace: true });
+        navigate(redirectTarget, { replace: true });
       }
     } catch (err) {
       console.error('Login error:', err);
-      setError('Network error. Please try again.');
+      setError('Unable to reach server. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  if (checkingSession) {
+    return (
+      <div className="login-container">
+        <div className="login-form" style={{ textAlign: 'center', color: '#4a5568' }}>
+          Checking session...
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="login-container">
       <form className="login-form" onSubmit={handleSubmit}>
-        <h2>Login</h2>
+        <div className="login-header">
+          <div className="login-badge">✨</div>
+          <h2>Welcome Back</h2>
+          <p className="login-subtitle">Sign in to access Kundli Generator</p>
+        </div>
+
         {error && <div className="login-error">{error}</div>}
-        
+
         <div className="form-group">
-          <label htmlFor="login-email">Email</label>
+          <label htmlFor="login-username">👤 User Name</label>
           <input
-            type="email"
-            id="login-email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
+            type="text"
+            id="login-username"
+            placeholder="Enter user name"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
             required
           />
         </div>
-        
+
         <div className="form-group">
-          <label htmlFor="login-password">Password</label>
-          <input
-            type="password"
-            id="login-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </div>
-        
-        <button type="submit" className="login-btn" disabled={loading}>
-          {loading ? 'Logging in...' : 'Login'}
-        </button>
-        
-        <div style={{ textAlign: 'center', marginTop: '1rem' }}>
-          <p style={{ margin: 0, fontSize: '0.9rem', color: '#666' }}>
-            Don't have an account?{' '}
-            <a 
-              href="/signup" 
-              style={{ color: '#3182ce', textDecoration: 'none' }}
+          <label htmlFor="login-password">🔒 Password</label>
+          <div className="password-input-wrapper">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              id="login-password"
+              placeholder="Enter password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              className="password-toggle-btn"
+              onClick={() => setShowPassword((prev) => !prev)}
             >
-              Sign up here
-            </a>
-          </p>
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
+          </div>
         </div>
+
+        <button type="submit" className="login-btn" disabled={loading}>
+          {loading ? 'Signing in...' : '✨ Login'}
+        </button>
       </form>
     </div>
   );

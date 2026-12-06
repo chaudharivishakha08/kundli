@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-
+import { checkAuth } from '../utils/auth';
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(null);
@@ -9,31 +9,17 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   const location = useLocation();
 
   useEffect(() => {
-    checkAuthStatus();
-    // eslint-disable-next-line
-  }, []);
-
-  const checkAuthStatus = async () => {
-    try {
-      const response = await fetch('/api/v1/check-auth', {
-        method: 'GET',
-        credentials: 'include',
-      });
-      if (response.ok) {
-        const data = await response.json();
-        setIsAuthenticated(true);
-        setUserRole(data.user?.role || null);
-      } else {
-        setIsAuthenticated(false);
-        setUserRole(null);
-      }
-    } catch (error) {
-      setIsAuthenticated(false);
-      setUserRole(null);
-    } finally {
+    let active = true;
+    checkAuth().then(({ authenticated, user }) => {
+      if (!active) return;
+      setIsAuthenticated(authenticated);
+      setUserRole(user?.role || null);
       setLoading(false);
-    }
-  };
+    });
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
 
   if (loading) {
     return (
@@ -51,12 +37,10 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   }
 
   if (!isAuthenticated) {
-    // Redirect to login with the current location as the return path
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/" state={{ from: location }} replace />;
   }
 
   if (requiredRole && userRole !== requiredRole) {
-    // Redirect to home if user does not have required role
     return <Navigate to="/" replace />;
   }
 

@@ -1,46 +1,34 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import GenerateKundli from './components/GenerateKundli';
+import Login from './components/Login';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   return (
     <Router>
       <div className="App">
-        {/* <Header language={language} onLanguageChange={setLanguage} /> */}
         <Routes>
-          {/* <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/query" element={
-            <ProtectedRoute>
-              <Query />
-            </ProtectedRoute>
-          } />
-          <Route path="/problems" element={
-            <ProtectedRoute requiredRole="Admin">
-              <Problems />
-            </ProtectedRoute>
-          } />
-           <Route path="/kundli" element={
-            // <ProtectedRoute requiredRole="Admin">
-             <PdfUpload language={language} />
-            // </ProtectedRoute>
-          } />
-          <Route path="/kundli-houses" element={
-            // <ProtectedRoute requiredRole="Admin">
-             <KundliHouses language={language} />
-            // </ProtectedRoute>
-          } />
-           <Route path="/match-making" element={
-            <ProtectedRoute requiredRole="Admin">
-              <MatchMaking />
-            </ProtectedRoute>
-          } />
-          <Route path="/nakshatras" element={<Nakshatras language={language} />} />
-          <Route path="/nakshatra/:id" element={<NakshatraDetail language={language} />} />
-          <Route path="/"  element={<Nakshatras language={language} />}/> */}
-          <Route path="" element={<GenerateKundli />} />
-
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Navigate to="/" replace />} />
+          <Route
+            path="/kundli"
+            element={
+              <ProtectedRoute>
+                <GenerateKundli />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/generate-kundli"
+            element={
+              <ProtectedRoute>
+                <GenerateKundli />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </Router>
