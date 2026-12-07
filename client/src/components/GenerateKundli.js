@@ -33,6 +33,8 @@ const GenerateKundli = () => {
   const [janmaksharData, setJanmaksharData] = useState(null)
   const [yogasLoading, setYogasLoading] = useState(false)
   const [yogasData, setYogasData] = useState(null)
+  const [yogaLanguage, setYogaLanguage] = useState('mr')
+  const [selectedYogaForExplain, setSelectedYogaForExplain] = useState(null)
   const [lastFormData, setLastFormData] = useState(null)
   const [locationData, setLocationData] = useState(null)
   const [locationSuggestions, setLocationSuggestions] = useState([])
@@ -43,6 +45,19 @@ const GenerateKundli = () => {
   const isSmallMobile = viewportWidth <= 480
 
   useEffect(() => {
+    if (!selectedYogaForExplain) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedYogaForExplain(null)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedYogaForExplain])
+
+  useEffect(() => {
     const handleResize = () => setViewportWidth(window.innerWidth)
 
     window.addEventListener('resize', handleResize)
@@ -51,6 +66,19 @@ const GenerateKundli = () => {
       window.removeEventListener('resize', handleResize)
     }
   }, [])
+
+  useEffect(() => {
+    if (!selectedYogaForExplain) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedYogaForExplain(null)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedYogaForExplain])
 
   useEffect(() => {
     const placeQuery = formData.place.trim()
@@ -137,6 +165,7 @@ const GenerateKundli = () => {
     setDashaData(null)
     setJanmaksharData(null)
     setYogasData(null)
+    setSelectedYogaForExplain(null)
     setActiveTab('chart')
 
     try {
@@ -1072,7 +1101,12 @@ const GenerateKundli = () => {
                   justifyContent: 'space-between',
                   flexDirection: isMobile ? 'column' : 'row'
                 }}>
-                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', width: '100%' }}>
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: isSmallMobile ? '4px' : '8px',
+                    width: '100%'
+                  }}>
                     {[
                       { key: 'chart', label: '📊 Chart', color: '#2196F3' },
                       { key: 'exaltation', label: '⭐ Planets', color: '#4CAF50', loading: exaltationLoading },
@@ -1093,21 +1127,27 @@ const GenerateKundli = () => {
                         }}
                         disabled={tab.loading}
                         style={{
-                          padding: '12px 18px',
+                          padding: isSmallMobile ? '8px 4px' : '9px 8px',
                           border: 'none',
                           backgroundColor: activeTab === tab.key ? `${tab.color}14` : 'transparent',
                           borderRadius: '10px 10px 0 0',
                           cursor: tab.loading ? 'not-allowed' : 'pointer',
-                          fontSize: '14px',
+                          fontSize: isSmallMobile ? '11px' : '12px',
                           fontWeight: activeTab === tab.key ? '700' : '500',
                           color: activeTab === tab.key ? tab.color : '#999',
-                          borderBottom: activeTab === tab.key ? `3px solid ${tab.color}` : 'none',
+                          borderBottom: activeTab === tab.key ? `3px solid ${tab.color}` : '3px solid transparent',
                           transition: 'all 0.3s ease',
                           opacity: tab.loading ? 0.6 : 1,
-                          paddingBottom: '10px'
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
                         }}
-                        onMouseOver={(e) => !tab.loading && (e.target.style.color = tab.color)}
-                        onMouseOut={(e) => activeTab !== tab.key && (e.target.style.color = '#999')}
+                        onMouseOver={(e) => !tab.loading && (e.currentTarget.style.color = tab.color)}
+                        onMouseOut={(e) => activeTab !== tab.key && (e.currentTarget.style.color = '#999')}
                       >
                         {tab.loading ? '⏳' : tab.label}
                       </button>
@@ -1832,17 +1872,52 @@ const GenerateKundli = () => {
                   ) : activeTab === 'yogas' && yogasData && yogasData.data && yogasData.data.yogas ? (
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-                        <h3 style={{ color: '#333', margin: 0, fontSize: '18px' }}>✨ Astrological Yogas</h3>
-                        <span style={{
-                          backgroundColor: '#ede9fe',
-                          color: '#5b21b6',
-                          padding: '4px 10px',
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <h3 style={{ color: '#333', margin: 0, fontSize: isSmallMobile ? '16px' : '18px' }}>✨ Astrological Yogas</h3>
+                          <span style={{
+                            backgroundColor: '#ede9fe',
+                            color: '#5b21b6',
+                            padding: '4px 10px',
+                            borderRadius: '999px',
+                            fontSize: '12px',
+                            fontWeight: '700'
+                          }}>
+                            {yogasData.data.yogas.length} Found
+                          </span>
+                        </div>
+
+                        <div style={{
+                          display: 'inline-flex',
+                          backgroundColor: '#f1f5f9',
+                          padding: '3px',
                           borderRadius: '999px',
-                          fontSize: '12px',
-                          fontWeight: '700'
+                          border: '1px solid #e2e8f0',
+                          gap: '2px'
                         }}>
-                          {yogasData.data.yogas.length} Found
-                        </span>
+                          {[
+                            { key: 'en', label: 'English' },
+                            { key: 'mr', label: 'Marathi' }
+                          ].map((lang) => (
+                            <button
+                              key={lang.key}
+                              type="button"
+                              onClick={() => setYogaLanguage(lang.key)}
+                              style={{
+                                border: 'none',
+                                borderRadius: '999px',
+                                padding: '5px 12px',
+                                fontSize: '12px',
+                                fontWeight: yogaLanguage === lang.key ? '700' : '500',
+                                cursor: 'pointer',
+                                backgroundColor: yogaLanguage === lang.key ? '#673AB7' : 'transparent',
+                                color: yogaLanguage === lang.key ? '#ffffff' : '#475569',
+                                transition: 'all 0.2s ease'
+                              }}
+                            >
+                              {lang.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
 
                       {yogasData.data.yogas.length > 0 ? (
@@ -1851,38 +1926,78 @@ const GenerateKundli = () => {
                           gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))',
                           gap: '10px'
                         }}>
-                          {yogasData.data.yogas.map((yoga, idx) => (
-                            <div key={idx} style={{
-                              border: '1px solid #d1c4e9',
-                              borderLeft: '3px solid #673AB7',
-                              borderRadius: '10px',
-                              padding: '10px 12px',
-                              backgroundColor: '#faf5ff',
-                              boxShadow: '0 2px 8px rgba(103, 58, 183, 0.06)',
-                              textAlign: 'left',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              justifyContent: 'space-between'
-                            }}>
-                              {yoga.description_mr && (
-                                <p style={{ color: '#6b21a8', fontSize: '12px', fontWeight: '500', margin: 0, lineHeight: '1.45' }}>
-                                  {yoga.description_mr}
-                                </p>
-                              )}
+                          {yogasData.data.yogas.map((yoga, idx) => {
+                            const lightPalettes = [
+                              { bg: '#faf5ff', border: '#e9d5ff', accent: '#7c3aed', text: '#5b21b6', btnBg: '#ede9fe' },
+                              { bg: '#f0f9ff', border: '#bae6fd', accent: '#0284c7', text: '#075985', btnBg: '#e0f2fe' },
+                              { bg: '#f0fdf4', border: '#bbf7d0', accent: '#16a34a', text: '#166534', btnBg: '#dcfce7' },
+                              { bg: '#fffbeb', border: '#fde68a', accent: '#d97706', text: '#92400e', btnBg: '#fef3c7' },
+                              { bg: '#fff1f2', border: '#fecdd3', accent: '#e11d48', text: '#9f1239', btnBg: '#ffe4e6' },
+                              { bg: '#f0fdfa', border: '#99f6e4', accent: '#0d9488', text: '#115e59', btnBg: '#ccfbf1' },
+                              { bg: '#fff7ed', border: '#fed7aa', accent: '#ea580c', text: '#9a3412', btnBg: '#ffedd5' }
+                            ]
+                            const palette = lightPalettes[idx % lightPalettes.length]
+                            const displayText = yogaLanguage === 'mr'
+                              ? (yoga.description_mr || yoga.description_en || yoga.description)
+                              : (yoga.description_en || yoga.description || yoga.description_mr)
 
-                              {yoga.description_en && (
-                                <div style={{
-                                  marginTop: yoga.description_mr ? '6px' : 0,
-                                  paddingTop: yoga.description_mr ? '6px' : 0,
-                                  borderTop: yoga.description_mr ? '1px solid #e9d5ff' : 'none'
+                            return (
+                              <div key={idx} style={{
+                                border: `1px solid ${palette.border}`,
+                                borderLeft: `3px solid ${palette.accent}`,
+                                borderRadius: '10px',
+                                padding: '10px 12px',
+                                backgroundColor: palette.bg,
+                                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                                textAlign: 'left',
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                justifyContent: 'space-between',
+                                gap: '10px'
+                              }}>
+                                <p style={{
+                                  color: palette.text,
+                                  fontSize: '12px',
+                                  fontWeight: '500',
+                                  margin: 0,
+                                  lineHeight: '1.45',
+                                  flex: 1
                                 }}>
-                                  <p style={{ color: '#555', fontSize: '11px', margin: 0, lineHeight: '1.4' }}>
-                                    {yoga.description_en}
-                                  </p>
-                                </div>
-                              )}
-                            </div>
-                          ))}
+                                  {displayText}
+                                </p>
+
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedYogaForExplain({ ...yoga, _palette: palette })}
+                                  title={yogaLanguage === 'mr' ? 'स्पष्टीकरण पहा' : 'Explain why this yoga formed'}
+                                  aria-label="Explain"
+                                  style={{
+                                    flexShrink: 0,
+                                    width: '28px',
+                                    height: '28px',
+                                    borderRadius: '8px',
+                                    border: `1px solid ${palette.border}`,
+                                    backgroundColor: palette.btnBg,
+                                    color: palette.accent,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    cursor: 'pointer',
+                                    padding: 0,
+                                    transition: 'transform 0.15s ease'
+                                  }}
+                                  onMouseOver={(e) => (e.currentTarget.style.transform = 'scale(1.06)')}
+                                  onMouseOut={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                                >
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M9 18h6" />
+                                    <path d="M10 22h4" />
+                                    <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                                  </svg>
+                                </button>
+                              </div>
+                            )
+                          })}
                         </div>
                       ) : (
                         <div style={{ textAlign: 'center', padding: '40px 20px' }}>
@@ -1901,6 +2016,174 @@ const GenerateKundli = () => {
           </div>
         </div>
         <SignsAndPlanets />
+
+        {selectedYogaForExplain && (() => {
+          const modalPalette = selectedYogaForExplain._palette || {
+            bg: '#faf5ff',
+            border: '#e9d5ff',
+            accent: '#673AB7',
+            text: '#5b21b6',
+            btnBg: '#ede9fe'
+          }
+          const modalTitle = yogaLanguage === 'mr'
+            ? (selectedYogaForExplain.name_mr || selectedYogaForExplain.name_en || selectedYogaForExplain.name)
+            : (selectedYogaForExplain.name_en || selectedYogaForExplain.name || selectedYogaForExplain.name_mr)
+          const modalDesc = yogaLanguage === 'mr'
+            ? (selectedYogaForExplain.description_mr || selectedYogaForExplain.description_en || selectedYogaForExplain.description)
+            : (selectedYogaForExplain.description_en || selectedYogaForExplain.description || selectedYogaForExplain.description_mr)
+          const modalExplanation = yogaLanguage === 'mr'
+            ? (selectedYogaForExplain.explanation_mr || selectedYogaForExplain.explanation_en || 'तुमच्या कुंडलीतील ग्रह आणि भाव यांच्या स्थानांवरून हा योग तयार झाला आहे.')
+            : (selectedYogaForExplain.explanation_en || selectedYogaForExplain.explanation_mr || 'This yoga is formed based on the planetary positions and house placements in your kundli.')
+
+          return (
+            <div
+              role="dialog"
+              aria-modal="true"
+              onClick={() => setSelectedYogaForExplain(null)}
+              style={{
+                position: 'fixed',
+                inset: 0,
+                backgroundColor: 'rgba(15, 23, 42, 0.5)',
+                backdropFilter: 'blur(3px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '16px',
+                zIndex: 9999
+              }}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  backgroundColor: '#ffffff',
+                  borderRadius: '16px',
+                  maxWidth: '480px',
+                  width: '100%',
+                  boxShadow: '0 20px 50px rgba(15, 23, 42, 0.25)',
+                  border: `1px solid ${modalPalette.border}`,
+                  overflow: 'hidden',
+                  textAlign: 'left'
+                }}
+              >
+                <div style={{
+                  backgroundColor: modalPalette.bg,
+                  borderBottom: `1px solid ${modalPalette.border}`,
+                  padding: '14px 18px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                    <span style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '8px',
+                      backgroundColor: modalPalette.btnBg,
+                      color: modalPalette.accent,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 18h6" />
+                        <path d="M10 22h4" />
+                        <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                      </svg>
+                    </span>
+                    <h4 style={{
+                      margin: 0,
+                      fontSize: '15px',
+                      fontWeight: '700',
+                      color: modalPalette.text,
+                      lineHeight: '1.3'
+                    }}>
+                      {modalTitle || 'Yoga Explanation'}
+                    </h4>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedYogaForExplain(null)}
+                    aria-label="Close"
+                    style={{
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: '#64748b',
+                      fontSize: '18px',
+                      lineHeight: 1,
+                      cursor: 'pointer',
+                      padding: '4px'
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div style={{ padding: '18px' }}>
+                  {modalDesc && (
+                    <p style={{
+                      margin: '0 0 14px 0',
+                      fontSize: '13px',
+                      color: '#334155',
+                      lineHeight: '1.55'
+                    }}>
+                      {modalDesc}
+                    </p>
+                  )}
+
+                  <div style={{
+                    backgroundColor: modalPalette.bg,
+                    border: `1px solid ${modalPalette.border}`,
+                    borderLeft: `4px solid ${modalPalette.accent}`,
+                    borderRadius: '10px',
+                    padding: '12px 14px'
+                  }}>
+                    <div style={{
+                      fontSize: '11px',
+                      fontWeight: '700',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      color: modalPalette.accent,
+                      marginBottom: '6px'
+                    }}>
+                      {yogaLanguage === 'mr' ? 'तुमच्या कुंडलीत हा योग का तयार झाला?' : 'Why this yoga formed in your Kundli'}
+                    </div>
+                    <p style={{
+                      margin: 0,
+                      fontSize: '13.5px',
+                      fontWeight: '600',
+                      color: modalPalette.text,
+                      lineHeight: '1.55'
+                    }}>
+                      {modalExplanation}
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedYogaForExplain(null)}
+                      style={{
+                        border: 'none',
+                        borderRadius: '8px',
+                        padding: '8px 16px',
+                        backgroundColor: modalPalette.accent,
+                        color: '#ffffff',
+                        fontSize: '13px',
+                        fontWeight: '600',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {yogaLanguage === 'mr' ? 'बंद करा' : 'Close'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+        })()}
       </div>
     </div>
   )
