@@ -1,3 +1,5 @@
+const { generateYogaExplanation } = require('./yogaExplainer');
+
 /**
  * Yoga Registry
  * Manages registration and retrieval of yoga classes
@@ -80,7 +82,16 @@ class YogaRegistry {
       try {
         const result = yoga.calculateYoga(planets, houses);
         if (result) {
-          foundYogas.push(result);
+          let explanation = null;
+          try {
+            explanation = generateYogaExplanation(result, planets, houses);
+          } catch (explainError) {
+            console.error(
+              `Error generating explanation for yoga ${yoga.name}:`,
+              explainError.message
+            );
+          }
+          foundYogas.push(explanation ? { ...result, ...explanation } : result);
         }
       } catch (error) {
         console.error(
