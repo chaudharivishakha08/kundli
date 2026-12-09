@@ -87,7 +87,6 @@ function getLordOfHouse(houseNumber, planets, houses) {
     const houseObj = houses.find(h => h.house === houseNumber);
     
     if (!houseObj) {
-      console.warn(`House ${houseNumber} not found in houses array`);
       return null;
     }
 
@@ -98,7 +97,6 @@ function getLordOfHouse(houseNumber, planets, houses) {
       if (houseObj.sign_id !== null && houseObj.sign_id !== undefined && RASI_LORD_IDS[houseObj.sign_id] !== undefined) {
         return RASI_LORD_IDS[houseObj.sign_id];
       }
-      console.warn(`No planet_id found for house ${houseNumber}`);
       return null;
     }
 
@@ -109,7 +107,6 @@ function getLordOfHouse(houseNumber, planets, houses) {
       if (houseObj.sign_id !== null && houseObj.sign_id !== undefined && RASI_LORD_IDS[houseObj.sign_id] !== undefined) {
         return RASI_LORD_IDS[houseObj.sign_id];
       }
-      console.warn(`Planet with ID ${planetId} not found in planets array`);
       return null;
     }
 
@@ -124,7 +121,6 @@ function getLordOfHouse(houseNumber, planets, houses) {
       return RASI_LORD_IDS[fallbackSignId];
     }
 
-    console.warn(`No rasi lord found for house ${houseNumber}`);
     return null;
   } catch (error) {
     console.error(`Error in getLordOfHouse for house ${houseNumber}:`, error);

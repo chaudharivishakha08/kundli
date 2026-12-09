@@ -28,19 +28,14 @@ class RahuMoonConjuctionOne extends BaseYoga {
     const rahu = planets.find(
       (p) => p.id === PLANET_NAME_ID_MAP.RAHU 
     );
-    console.log("rahu",rahu);
-    
 
     const moon = planets.find((p) => p.id === PLANET_NAME_ID_MAP.MOON);
-    console.log("moon",moon);
 
     // Check if both planets exist before accessing their properties
     if (!rahu || !moon) {
       return null;
     }
 
-    console.log("rahi",rahu.rasi.id,moon.rasi.id);
-    
     if (rahu.rasi.id === moon.rasi.id) {
       return this.formatResult({
         description_en:  'If the conjunction of the Moon and Rahu is present anywhere in the birth chart, one should not get involved in the complications of starting or running a business. In this regard, it is particularly inauspicious if the conjunction occurs in the 2nd, 4th, 5th, 7th, or 8th houses.',

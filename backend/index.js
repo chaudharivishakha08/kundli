@@ -11,6 +11,7 @@ const cookieParser = require('cookie-parser');
 const userRouter = require('./routes/user');
 const queryRouter = require('./routes/query');
 const kundliRouter = require('./routes/kundli');
+const pdfRouter = require('./routes/pdf');
 
 // Import constants
 // const { planets, rashiList, nakshatraList,debilatedSignEffects, exaltedSignEffects, planetTranslations, rashiTranslations } = require('./consts/consts');
@@ -32,7 +33,7 @@ app.use(cors({
   credentials: true
 }));
 app.use(cookieParser());
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
 
 connectDatabase();
 
@@ -40,12 +41,19 @@ connectDatabase();
 app.use('/api/v1',userRouter);
 app.use('/api/v1',queryRouter);
 app.use('/api/v1',kundliRouter);
+app.use('/api/v1',pdfRouter);
 
 
 
 
 // File upload config
-const upload = multer({ dest: 'uploads/' });
+const upload = multer({
+  dest: 'uploads/',
+  limits: {
+    fileSize: 250 * 1024 * 1024,
+    fieldSize: 10 * 1024 * 1024
+  }
+});
 
 // Remove EJS setup
 // app.set('view engine', 'ejs');
@@ -296,6 +304,17 @@ app.post('/match-making', upload.fields([
   }
 });
 
+
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+    return res.status(status).json({
+      success: false,
+      error: err.message || 'File upload failed.'
+    });
+  }
+  return next(err);
+});
 
 app.listen(process.env.PORT, () => {
   console.log(`Server running at http://localhost:${process.env.PORT}`);

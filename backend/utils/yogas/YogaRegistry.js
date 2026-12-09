@@ -17,8 +17,6 @@ class YogaRegistry {
    * @throws {Error} If yoga with same ID already exists
    */
   register(yogaInstance) {
-    console.log("yogaInstance",yogaInstance);
-    
     if (!yogaInstance.id || !yogaInstance.name || !yogaInstance.calculateYoga) {
       throw new Error(
         `Invalid yoga instance. Must have id, name, and calculateYoga method ${yogaInstance}`

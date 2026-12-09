@@ -13,8 +13,6 @@ function convertRashiMapToNumbers(planetRashiMap) {
     const index = rashiList.findIndex(r => r === rashi);
     if (index !== -1) {
       planetRashiNumberMap.set(planet, index + 1); // 1-based number
-    } else {
-      console.warn(`Rashi "${rashi}" for planet "${planet}" not found in rashiList`);
     }
   }
 
