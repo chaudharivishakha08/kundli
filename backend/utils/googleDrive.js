@@ -169,8 +169,74 @@ async function downloadPdfFromGoogleDrive(driveFileId) {
   return Buffer.from(response.data);
 }
 
+/**
+ * List IDs of all non-trashed PDF files visible in Google Drive.
+ * @returns {Promise<Set<string>>}
+ */
+async function listActiveGoogleDriveFileIds() {
+  const accessToken = await getGoogleDriveAccessToken();
+  const activeIds = new Set();
+  let pageToken = '';
+
+  do {
+    const params = new URLSearchParams({
+      q: "trashed = false and mimeType = 'application/pdf'",
+      fields: 'nextPageToken,files(id)',
+      pageSize: '1000',
+      includeItemsFromAllDrives: 'true',
+      supportsAllDrives: 'true'
+    });
+    if (pageToken) {
+      params.set('pageToken', pageToken);
+    }
+
+    const response = await axios.get(`${GOOGLE_DRIVE_FILES_URL}?${params.toString()}`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`
+      }
+    });
+
+    const files = (response.data && response.data.files) || [];
+    files.forEach((f) => {
+      if (f && f.id) activeIds.add(f.id);
+    });
+
+    pageToken = (response.data && response.data.nextPageToken) || '';
+  } while (pageToken);
+
+  return activeIds;
+}
+
+/**
+ * Check whether a specific Google Drive file still exists and is not trashed.
+ * @param {string} driveFileId
+ * @returns {Promise<boolean>}
+ */
+async function isGoogleDriveFileActive(driveFileId) {
+  if (!driveFileId) return false;
+  const accessToken = await getGoogleDriveAccessToken();
+  const url = `${GOOGLE_DRIVE_FILES_URL}/${encodeURIComponent(driveFileId)}?fields=id,trashed&supportsAllDrives=true`;
+
+  try {
+    const response = await axios.get(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`
+      }
+    });
+    return Boolean(response.data && response.data.id && response.data.trashed !== true);
+  } catch (error) {
+    const status = error.response && error.response.status;
+    if (status === 404) {
+      return false;
+    }
+    throw error;
+  }
+}
+
 module.exports = {
   isGoogleDriveConfigured,
   uploadPdfToGoogleDrive,
-  downloadPdfFromGoogleDrive
+  downloadPdfFromGoogleDrive,
+  listActiveGoogleDriveFileIds,
+  isGoogleDriveFileActive
 };

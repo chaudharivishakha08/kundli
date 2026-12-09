@@ -2,7 +2,9 @@ const SavedPdf = require('../models/SavedPdf');
 const {
   isGoogleDriveConfigured,
   uploadPdfToGoogleDrive,
-  downloadPdfFromGoogleDrive
+  downloadPdfFromGoogleDrive,
+  listActiveGoogleDriveFileIds,
+  isGoogleDriveFileActive
 } = require('../utils/googleDrive');
 
 function sanitizeFileName(rawName) {
@@ -73,7 +75,45 @@ exports.uploadSavedPdf = async (req, res) => {
 
 exports.listSavedPdfs = async (req, res) => {
   try {
-    const pdfs = await SavedPdf.find().sort({ createdAt: -1 }).lean();
+    let pdfs = await SavedPdf.find().sort({ createdAt: -1 }).lean();
+
+    if (pdfs.length > 0 && isGoogleDriveConfigured()) {
+      try {
+        const activeDriveIds = await listActiveGoogleDriveFileIds();
+        const staleMongoIds = [];
+        const activePdfs = [];
+
+        for (const pdf of pdfs) {
+          if (pdf.driveFileId && activeDriveIds.has(pdf.driveFileId)) {
+            activePdfs.push(pdf);
+            continue;
+          }
+
+          let stillExists = false;
+          try {
+            stillExists = await isGoogleDriveFileActive(pdf.driveFileId);
+          } catch (checkErr) {
+            // Preserve entry if Drive check failed transiently (e.g. rate limit/network)
+            stillExists = true;
+          }
+
+          if (stillExists) {
+            activePdfs.push(pdf);
+          } else {
+            staleMongoIds.push(pdf._id);
+          }
+        }
+
+        if (staleMongoIds.length > 0) {
+          await SavedPdf.deleteMany({ _id: { $in: staleMongoIds } });
+        }
+
+        pdfs = activePdfs;
+      } catch (syncError) {
+        console.error('Sync Saved PDFs with Google Drive Error:', syncError.message);
+      }
+    }
+
     return res.status(200).json({
       success: true,
       pdfs
@@ -104,6 +144,15 @@ exports.downloadSavedPdf = async (req, res) => {
       });
     }
 
+    const activeOnDrive = await isGoogleDriveFileActive(savedPdf.driveFileId);
+    if (!activeOnDrive) {
+      await SavedPdf.deleteOne({ _id: savedPdf._id });
+      return res.status(404).json({
+        success: false,
+        error: 'This PDF was deleted from Google Drive.'
+      });
+    }
+
     const fileBuffer = await downloadPdfFromGoogleDrive(savedPdf.driveFileId);
     const downloadName = sanitizeFileName(savedPdf.fileName);
 
@@ -112,6 +161,14 @@ exports.downloadSavedPdf = async (req, res) => {
     res.setHeader('Content-Length', fileBuffer.length);
     return res.send(fileBuffer);
   } catch (error) {
+    const status = error.response && error.response.status;
+    if (status === 404 && req.params.id) {
+      await SavedPdf.deleteOne({ _id: req.params.id }).catch(() => {});
+      return res.status(404).json({
+        success: false,
+        error: 'This PDF was deleted from Google Drive.'
+      });
+    }
     const driveMessage =
       (error.response && error.response.data && error.response.data.error && error.response.data.error.message) ||
       error.message;
